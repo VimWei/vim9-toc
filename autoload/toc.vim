@@ -36,13 +36,16 @@ const HELP_TEXT: list<string> =<< trim END
     L      expand one level
     z      redraw menu with selected entry at center
     /      look for given text with fuzzy algorithm
+    +      increase width of popup menu
+    -      decrease width of popup menu
 
-    <C-D>      scroll down half a page
-    <C-U>      scroll up half a page
-    <PageDown> scroll down a whole page
-    <PageUp>   scroll up a whole page
-    <Home>     select first entry
-    <End>      select last entry
+    <C-D>       scroll down half a page
+    <C-U>       scroll up half a page
+    s           split window, and jump to selected entry
+    <PageDown>  scroll down a whole page
+    <PageUp>    scroll up a whole page
+    <Home>      select first entry
+    <End>       select last entry
 
     title meaning
     ─────────────
@@ -263,11 +266,12 @@ enddef
 def OpenPopup()
     var winpos = win_screenpos(winnr())
     var height = winheight(0) - 2
-    var width = winwidth(0) / 3
+    var width = get(b:, 'toc_width', 0) > 0 ? b:toc_width : winwidth(0) / 3
     if width < 30
         width = 30
     endif
     toc_width = width
+    b:toc_width = width
     var visible = GetVisibleEntries()
     var winid = popup_menu(BuildTexts(visible), {
         line: winpos[0],
@@ -372,6 +376,22 @@ def Filter(winid: number, key: string): bool
     endif
     if key == '?'
         ToggleHelp(winid)
+        return true
+    endif
+    if key == 's'
+        split
+        return popup_filter_menu(winid, "\<CR>")
+    endif
+    if key == '+' || key == '-'
+        var width: number = winid->popup_getoptions().minwidth
+        if (key == '-' && width == 1) || (key == '+' && winid->popup_getpos().col == 1)
+            return true
+        endif
+        width = width + (key == '+' ? 1 : -1)
+        toc_width = width
+        b:toc_width = width
+        popup_setoptions(winid, {minwidth: width, maxwidth: width})
+        SetTitle(winid)
         return true
     endif
     if (key == "\<C-J>" || key == "\<C-K>") && help_winid != 0

@@ -37,9 +37,10 @@
 ## Conventions
 - Config via `g:toc_level_indicator` (default `'| '`) and `g:toc_use_helptoc`
   (default `1`).
-- Popup mappings: `j/k/<Down>/<Up>` move, `J/K` move + jump buffer, `gg/<Home>`
+- Popup mappings: `j/k/<Down>/<Up>` move, `J/K` move + jump buffer, `g/<Home>`
   first entry, `G/<End>` last entry, `H/L` collapse/expand level,
   `<C-D>/<C-U>/<PageDown>/<PageUp>` scroll, `z` center, `/` fuzzy search,
+  `+`/`-` resize popup width (persisted via `b:toc_width`), `s` split+open entry,
   `?` toggle help window, `<C-J>/<C-K>` scroll help window, `<Enter>` jump+close,
   `<Esc>` close. The
   navigation keys mirror helptoc's `Filter()`; the title right-aligned hint is

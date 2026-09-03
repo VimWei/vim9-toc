@@ -60,12 +60,14 @@ nnoremap <Leader>ht <Cmd>Toc<CR>
 |-----|--------|
 | `j` / `k` / `<Down>` / `<Up>` | Select next / previous entry |
 | `J` / `K` | Same as `j` / `k`, and jump the buffer to that entry |
-| `gg` / `<Home>` | Select the first entry |
+| `g` / `<Home>` | Select the first entry |
 | `G` / `<End>` | Select the last entry |
 | `H` / `L` | Collapse / expand one level |
 | `<C-D>` / `<C-U>` | Scroll down / up half a page |
 | `<PageDown>` / `<PageUp>` | Scroll down / up a whole page |
 | `z` | Redraw with the selected entry centered |
+| `+` / `-` | Increase / decrease the popup width |
+| `s` | Split the window and jump to the selected entry |
 | `?` | Show / hide the help window |
 | `<C-J>` / `<C-K>` | Scroll the help window down / up one line |
 | `<Enter>` | Jump to the selected entry and close |

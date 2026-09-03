@@ -1,11 +1,9 @@
 *toc.txt*	For Vim version 9.1.  Last change: 2026 Aug 14
 
-
 			  VIM REFERENCE MANUAL
 
 Unified table of contents: folds + helptoc delegation
 ==============================================================================
-
 
 1. OVERVIEW							*toc-overview*
 
@@ -48,7 +46,7 @@ Inside the TOC popup:
 	j / <Down>	select next entry
 	k / <Up>	select previous entry
 	J / K		same as j / k, and jump the main buffer to that entry
-	gg / <Home>	select first entry
+	g / <Home>	select first entry
 	G / <End>	select last entry
 	H		collapse one level
 	L		expand one level
@@ -56,6 +54,8 @@ Inside the TOC popup:
 	<PageDown> / <PageUp>  scroll down / up a whole page
 	z		redraw with the selected entry centered
 	/		look for given text with fuzzy algorithm
+	+ / -		increase / decrease the popup width
+	s		split the window and jump to the selected entry
 	?		show / hide the help window
 	<C-J> / <C-K>	scroll the help window down / up one line
 	<Enter>		jump the main buffer to the selected entry and close
@@ -73,7 +73,6 @@ the current level and maximum level, e.g. " 2/3 (1/2)", with a
 
 The level indicator (e.g. "| ") is highlighted with the |NonText| group and
 the entry text with |Normal|, matching the look of helptoc.
-
 
 2. FOLDING						*toc-folding*
 
@@ -93,7 +92,6 @@ Supported 'foldmethod' values:
 		Fold starts are detected via foldlevel() transitions plus a
 		per-level foldclosed() scan, so sibling folds at the same level
 		are detected.
-
 
 3. CUSTOM COLLECTORS					*toc-add-collector*
 
@@ -123,7 +121,6 @@ Example for reStructuredText underline-style headings: >
 <
 A registered collector takes precedence over folding for its filetype.
 
-
 4. INDENTATION FALLBACK					*toc-indent*
 
 When no helptoc support, collector, or folding applies, an indentation based
@@ -131,7 +128,6 @@ outline is generated without touching the buffer's 'foldmethod'.  A line is
 treated as a heading when the next non-blank line is indented deeper; its level
 is `indent / 'shiftwidth' + 1`.  If even that yields nothing (e.g. an empty
 buffer), a gentle message is shown.
-
 
 5. CONFIGURATION					*toc-configuration*
 
