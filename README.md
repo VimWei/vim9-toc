@@ -15,8 +15,10 @@ script, ...) works out of the box.
 - Delegates to the built-in helptoc for structured formats (help, markdown,
   LaTeX, HTML, AsciiDoc, man, ...)
 - Fold-driven outline for anything Vim can fold (`foldmethod` expr / marker /
-  syntax / indent)
+  syntax)
 - Indentation-based outline as a last resort for buffers without folding
+  (`foldmethod` indent is read from the indentation itself, so leaf headings
+  are not lost)
 - Extensible per-filetype "collectors" via `toc#AddCollector()`
 - Interactive popup: navigate, jump, and collapse/expand levels
 

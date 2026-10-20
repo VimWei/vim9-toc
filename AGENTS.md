@@ -25,8 +25,8 @@
 - **Resolution order** (highest priority first):
   1. helptoc native filetype (`help info asciidoc html man markdown tex vim xhtml`, or `buftype=terminal`) → built-in `:HelpToc`
   2. custom collector (`g:toc_collectors`, see below) → `toc#AddCollector()`
-  3. Vim folding (`'foldmethod'` expr / marker / syntax / indent)
-  4. indentation fallback
+  3. Vim folding (`'foldmethod'` expr / marker / syntax)
+  4. indentation fallback (also used directly for `'foldmethod'` indent)
   5. gentle message
 - **Collector contract**: a function name (String) taking no args, returning a
   list of `{lnum, lvl, text}` dicts (`lvl` starts at 1). Registered via
@@ -62,6 +62,15 @@
   line. `FoldEntries()` therefore temporarily sets `&foldenable = true` around
   the collection and restores it afterwards. `CollectGeneric` additionally
   temporarily adjusts `'foldlevel'` to enumerate sibling folds.
+- **Leaf headings in the indentation fallback**: `foldmethod=indent` folds only
+  exist for lines with more-indented children, so `CollectEntries()` routes
+  `indent` to `CollectIndent()` instead of `CollectGeneric()`. `CollectIndent()`
+  includes a line when it has a child *or* it is not at the shallowest indent
+  level; level = rank of the line's indent among the buffer's distinct indents
+  (independent of `tabstop`/`shiftwidth`). Filtering on "has a child" alone
+  drops every leaf heading (e.g. book sections 2.5–2.10). Shallowest-level
+  lines without children are still skipped: they are indistinguishable from
+  prose.
 - **Popup syntax**: `ApplyTocSyntax()` defines `TocLevel`/`TocText` syntax in
   the popup buffer — the level indicator is linked to `NonText` (dim), the text
   to `Normal` — matching helptoc's `SanitizedTocSyntax()`. It runs right after
@@ -88,8 +97,9 @@
 - **Rules**: pure Vim9 script, no test framework, built-in `assert_*`, each test
   function independent (wrapped by `g:RunTestInBuffer()`).
 - **Test groups**:
-  - `test-collectors/`: expr (sibling + nesting), marker, generic (indent +
-    JSON syntax siblings), indentation fallback, custom collector
+  - `test-collectors/`: expr (sibling + nesting), marker, generic (JSON syntax
+    siblings), indentation fallback (leaf siblings, indent foldmethod, indent
+    rank levels), custom collector
   - `test-dispatch/`: `IsAvailable`, `AddCollector`, collector-over-fold
     priority, no-outline, title format, helptoc delegation
   - `test-filter/`: `/` fuzzy search (single/multiple match, empty query

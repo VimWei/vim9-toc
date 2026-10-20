@@ -154,6 +154,10 @@ def CollectEntries(): list<dict<any>>
         return CollectExpr()
     elseif &foldmethod == 'marker'
         return CollectMarker()
+    elseif &foldmethod == 'indent'
+        # indent 折叠只为「有子节点」的行建立 fold，叶子标题（以及顶层无子节点
+        # 的行）根本没有 fold 可读，读折叠会丢条目；直接按缩进结构收集。
+        return CollectIndent()
     else
         return CollectGeneric()
     endif
@@ -235,18 +239,32 @@ def CollectGeneric(): list<dict<any>>
 enddef
 
 # Indent fallback {{{1
+# foldmethod=indent 与无折叠时共用。层级 = 该行缩进值在全文所有非空行的
+# 「不同缩进值」中的排序名次（从 1 开始），不依赖 tabstop/shiftwidth 是否匹配。
+# 入选条件：有子节点，或不是最浅层。只收「有子节点」的行会让所有叶子标题
+# （如书的 2.5～2.10 节）整批消失；最浅层的无子节点行无法与正文区分，仍不入选。
 def CollectIndent(): list<dict<any>>
+    var indents: list<number> = []
+    for lnum in range(1, line('$'))
+        if getline(lnum) =~ '^\s*$'
+            continue
+        endif
+        indents->add(indent(lnum))
+    endfor
+    if empty(indents)
+        return []
+    endif
+    var levels: list<number> = indents->sort('n')->uniq()
     var entries: list<dict<any>> = []
-    var shift = shiftwidth()
     for lnum in range(1, line('$'))
         var line = getline(lnum)
         if line =~ '^\s*$'
             continue
         endif
-        var cur = indent(lnum)
-        var next = NextNonBlankIndent(lnum)
-        if next > cur
-            entries->add({lnum: lnum, lvl: cur / shift + 1, text: line->trim()})
+        var cur: number = indent(lnum)
+        var lvl: number = index(levels, cur) + 1
+        if lvl > 1 || NextNonBlankIndent(lnum) > cur
+            entries->add({lnum: lnum, lvl: lvl, text: line->trim()})
         endif
     endfor
     return entries

@@ -88,10 +88,13 @@ Supported 'foldmethod' values:
 		folds at the same level.
 	marker	Lines matching the opening 'foldmarker' are collected; the level
 		comes from foldlevel().
-	syntax/indent
-		Fold starts are detected via foldlevel() transitions plus a
+	syntax	Fold starts are detected via foldlevel() transitions plus a
 		per-level foldclosed() scan, so sibling folds at the same level
 		are detected.
+	indent	Not read from folds: 'foldmethod' "indent" only creates a fold
+		for lines that have more-indented children, so leaf headings
+		would be missing.  The indentation structure is used directly,
+		as described in |toc-indent|.
 
 3. CUSTOM COLLECTORS					*toc-add-collector*
 
@@ -124,10 +127,17 @@ A registered collector takes precedence over folding for its filetype.
 4. INDENTATION FALLBACK					*toc-indent*
 
 When no helptoc support, collector, or folding applies, an indentation based
-outline is generated without touching the buffer's 'foldmethod'.  A line is
-treated as a heading when the next non-blank line is indented deeper; its level
-is `indent / 'shiftwidth' + 1`.  If even that yields nothing (e.g. an empty
-buffer), a gentle message is shown.
+outline is generated without touching the buffer's 'foldmethod'.  This also
+covers 'foldmethod' "indent": the fold structure there only contains lines with
+children, so it is not used.
+
+Each non-blank line's level is the rank of its indent among the distinct indent
+values used in the buffer (shallowest = 1).  A line is a heading when it has a
+child (the next non-blank line is indented deeper) or when it is not at the
+shallowest level.  Leaf headings at a level shared with parent headings
+therefore appear too; only shallowest-level lines with no children are skipped,
+since those cannot be told apart from ordinary prose.  If nothing yields (e.g.
+an empty buffer), a gentle message is shown.
 
 5. CONFIGURATION					*toc-configuration*
 
